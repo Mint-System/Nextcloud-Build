@@ -4,6 +4,7 @@ services:
     image: "${NEXTCLOUD_IMAGE}"
     depends_on:
       - postgres
+      - redis
     environment:
       NEXTCLOUD_ADMIN_USER: admin
       NEXTCLOUD_ADMIN_PASSWORD: admin
@@ -11,6 +12,8 @@ services:
       POSTGRES_DB: nextcloud
       POSTGRES_USER: "${POSTGRES_USER}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      REDIS_HOST: redis
+      REDIS_HOST_PASSWORD: nextcloud
     ports:
       - "127.0.0.1:80:80"
     volumes:
@@ -25,6 +28,10 @@ services:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
     volumes:
       - postgres-data:/var/lib/postgresql/data
+  redis:
+    container_name: redis
+    image: redis:6.2.3
+    command: redis-server --requirepass nextcloud
   mariadb:
     container_name: mariadb
     image: mariadb:10.6.16
