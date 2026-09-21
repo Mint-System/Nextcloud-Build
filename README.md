@@ -3,7 +3,7 @@
 Nextcloud Build
 ===
 
-![Vercel](https://vercelbadge.vercel.app/api/mint-system/nextcloud-build)
+![Vercel](https://vercelbadge.vercel.app/api/mint-system/nextcloud-build) [![matrix-badge](https://matrix.to/img/matrix-badge.svg)](https://matrix.to/#/#nextcloud-build:mint-system.ch)
 
 This is the [Mint System](https://www.mint-system.ch/) Nextcloud development environment.
 
