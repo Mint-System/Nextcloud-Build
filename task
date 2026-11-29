@@ -1,6 +1,8 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Usage: https://taskfile.build/usage/
+set -e
 
-function help-table() {
+help-table() {
     local -a rows
     local max_cmd=7 max_opt=6 max_desc=11
 
@@ -78,10 +80,12 @@ function help-table() {
     done
 }
 
-function help() {
+help() {
+    local grep_pattern
     echo
-    if [ -n "$1" ]; then
-        help-table | grep -i "$1" | column -t -s'|'
+    if [[ -n "$1" ]]; then
+        grep_pattern="$1"
+        help-table | grep -i "$grep_pattern" | column -t -s'|'
     else
         echo "task <command> [options]"
         echo
@@ -114,44 +118,44 @@ fi
 
 # Commands
 
-function occ() {
+occ() {
     docker exec -u www-data:www-data nextcloud php occ $@
 }
 
-function install() {
+install() {
     echo "Install pgloader."
     yay -S pgloader
 }
 
-function show-config() {
+show-config() {
     docker exec -u www-data:www-data nextcloud cat /var/www/html/config/config.php
 }
 
-function copy-config-from-container() {
+copy-config-from-container() {
     docker cp nextcloud:/var/www/html/config/config.php .
 }
 
-function copy-config-to-container() {
+copy-config-to-container() {
     docker cp config.php nextcloud:/var/www/html/config/config.php
     docker exec nextcloud chown www-data:www-data /var/www/html/config/config.php
 }
 
-function run-pgload() {
+run-pgload() {
     echo "Import database nextcloud as nextcloud"
     pgloader mysql://nextcloud:nextcloud@localhost/nextcloud postgresql://nextcloud:${POSTGRES_PASSWORD}@localhost/nextcloud
 }
 
-function install-mysql-scripts() {
+install-mysql-scripts() {
     echo "Installing MySQL scripts."
     curl -L https://ansible.build/mysql/install | bash
 }
 
-function install-postgres-scripts() {
+install-postgres-scripts() {
     echo "Installing Postgres scripts."
     curl -L https://ansible.build/postgres/install | bash
 }
 
-function start() {
+start() {
     export POSTGRES_USER
     export POSTGRES_PASSWORD
     export NEXTCLOUD_IMAGE
@@ -178,7 +182,7 @@ function start() {
     fi
 }
 
-function remove() {
+remove() {
     export POSTGRES_USER
     export POSTGRES_PASSWORD
     export NEXTCLOUD_IMAGE
@@ -202,31 +206,47 @@ function remove() {
 
 # Docs commands
 
-function install-vuepress() {
+install-vuepress() {
     pnpm install
 }
 
-function dev-vuepress() {
+dev-vuepress() {
     pnpm run dev
 }
 
-function build-vuepress() {
+build-vuepress() {
     pnpm run build
 }
 
-function serve-vuepress() {
+serve-vuepress() {
     cd .vuepress/dist
     pnpx serve
 }
 
-
-if declare -f "$1" > /dev/null; then
-    "$1" "${@:2}"
+if [[ "$1" == *","* ]]; then
+    # Split comma-separated commands
+    IFS=',' read -ra COMMANDS <<< "$1"
+    for cmd in "${COMMANDS[@]}"; do
+        # Trim whitespace
+        cmd=$(echo "$cmd" | xargs)
+        if declare -f "$cmd" > /dev/null; then
+            "$cmd"
+        else
+            echo "Unknown command: $cmd"
+            help "$@"
+            exit 1
+        fi
+    done
+elif declare -f "$1" > /dev/null; then
+    if [[ "${2:-}" == "tfhelp" ]]; then
+        help "$1"
+    else
+        "$1" "${@:2}"
+    fi
 else
     case "$1" in
         *)
             echo "Unknown command: $1"
-            help task
             exit 1
             ;;
     esac
