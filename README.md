@@ -1,9 +1,7 @@
-![](./logo.png)
-
 Nextcloud Build
 ===
 
-![Vercel](https://vercelbadge.vercel.app/api/mint-system/nextcloud-build) [![matrix-badge](https://matrix.to/img/matrix-badge.svg)](https://matrix.to/#/#nextcloud-build:mint-system.ch)
+[![matrix-badge](https://matrix.to/img/matrix-badge.svg)](https://matrix.to/#/#nextcloud-build:mint-system.ch)
 
 This is the [Mint System](https://www.mint-system.ch/) Nextcloud development environment.
 
@@ -14,11 +12,10 @@ This projects provides a highly opinionated way to develop Nextcloud and Nextclo
 The Nextcloud development environment has the following requirements:
 
 * [Docker](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/)
+* [uv](https://docs.astral.sh/uv/) for the documentation build
 * bash/zsh alias `task='./task'` with optional [completion](https://github.com/janikvonrotz/dotfiles/blob/master/oh-my-zsh-completions/_task)
 
 ## Usage
-
-The usage section is a set of workflows. Pick the one required by your scenario. See `task help` or [task](./task.md) for details about the projects commands.
 
 Clone this repository.
 
@@ -27,14 +24,38 @@ git clone git@github.com:Mint-System/Nextcloud-Build.git
 cd Nextcloud-Build
 ```
 
-### Docker
+**Start Nextcloud**
 
-Run Nextcloud with Docker container.
-
-**Start and initialize Nextcloud with Docker**
-
-Run docker compose.
+Run docker compose. Nextcloud is available at <http://localhost> with user `admin` and password `admin`.
 
 ```bash
 task start
+```
+
+See [Usage](usage.md) for details about the project commands.
+
+## Documentation
+
+Initialize the documentation build dependencies:
+
+```bash
+task init-zensical-docs
+```
+
+Run the documentation development server:
+
+```bash
+task dev-zensical-docs
+```
+
+Build the documentation website:
+
+```bash
+task build-zensical-docs
+```
+
+Serve the built documentation:
+
+```bash
+task serve-zensical-docs
 ```

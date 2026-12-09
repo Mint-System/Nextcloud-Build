@@ -7,22 +7,27 @@ help-table() {
     local max_cmd=7 max_opt=6 max_desc=11
 
     rows+=("Command|Option|Description")
-    rows+=("===ENV===| | ")
-    rows+=("install||Install build tools.")
-    rows+=("commit-with-llm||Commit with llm generated commit message.")
-    rows+=("occ|[param]|Run occ command.")
-    rows+=("remove|[name]|Remove docker containers and volumes.")
+    rows+=("===Docker===| | ")
     rows+=("start|[name]|Start docker container.")
+    rows+=("remove|[name]|Remove docker containers and volumes.")
+    rows+=("===Nextcloud===| | ")
+    rows+=("occ|[param]|Run occ command.")
     rows+=("show-config||Show Nextcloud config.php.")
     rows+=("copy-config-from-container||Copy config.php from Nextcloud.")
     rows+=("copy-config-to-container||Copy config.php to Nextcloud.")
+    rows+=("===Database===| | ")
+    rows+=("install-pgloader||Install pgloader.")
     rows+=("run-pgload||Import database from MariaDB.")
     rows+=("install-mysql-scripts||Installing MySQL scripts.")
     rows+=("install-postgres-scripts||Installing Postgres scripts.")
-    rows+=("build-vuepress||Create vuepress build.")
-    rows+=("dev-vuepress||Start vuepress development server.")
-    rows+=("install-vuepress||Install build dependencies.")
-    rows+=("serve-vuepress||Serve vuepress build.")
+    rows+=("===Zensical===| | ")
+    rows+=("init-zensical-docs||Initialize Zensical documentation build deps.")
+    rows+=("build-zensical-docs||Build the Zensical docs site.")
+    rows+=("prepare-docs||Prepare docs files for the Zensical build.")
+    rows+=("serve-zensical-docs||Serve the Zensical documentation build.")
+    rows+=("dev-zensical-docs||Run Zensical documentation dev server.")
+    rows+=("===LLM===| | ")
+    rows+=("commit-with-llm||Commit with llm generated commit message.")
 
     for row in "${rows[@]}"; do
         IFS='|' read -r cmd opt desc <<< "$row"
@@ -116,44 +121,7 @@ if [ -d "$HOME/taskfile.build/bin" ]; then
     done
 fi
 
-# Commands
-
-occ() {
-    docker exec -u www-data:www-data nextcloud php occ $@
-}
-
-install() {
-    echo "Install pgloader."
-    yay -S pgloader
-}
-
-show-config() {
-    docker exec -u www-data:www-data nextcloud cat /var/www/html/config/config.php
-}
-
-copy-config-from-container() {
-    docker cp nextcloud:/var/www/html/config/config.php .
-}
-
-copy-config-to-container() {
-    docker cp config.php nextcloud:/var/www/html/config/config.php
-    docker exec nextcloud chown www-data:www-data /var/www/html/config/config.php
-}
-
-run-pgload() {
-    echo "Import database nextcloud as nextcloud"
-    pgloader mysql://nextcloud:nextcloud@localhost/nextcloud postgresql://nextcloud:${POSTGRES_PASSWORD}@localhost/nextcloud
-}
-
-install-mysql-scripts() {
-    echo "Installing MySQL scripts."
-    curl -L https://ansible.build/mysql/install | bash
-}
-
-install-postgres-scripts() {
-    echo "Installing Postgres scripts."
-    curl -L https://ansible.build/postgres/install | bash
-}
+# Docker commands
 
 start() {
     export POSTGRES_USER
@@ -174,7 +142,6 @@ start() {
         docker compose up -d nextcloud
         echo "Open http://localhost:80 url in your browser."
     fi
-
 
     if [[ "$1" =~ "mariadb" ]]; then
         docker compose up -d mariadb
@@ -204,23 +171,55 @@ remove() {
     fi
 }
 
-# Docs commands
+# Nextcloud commands
 
-install-vuepress() {
-    pnpm install
+occ() {
+    docker exec -u www-data:www-data nextcloud php occ $@
 }
 
-dev-vuepress() {
-    pnpm run dev
+show-config() {
+    docker exec -u www-data:www-data nextcloud cat /var/www/html/config/config.php
 }
 
-build-vuepress() {
-    pnpm run build
+copy-config-from-container() {
+    docker cp nextcloud:/var/www/html/config/config.php .
 }
 
-serve-vuepress() {
-    cd .vuepress/dist
-    pnpx serve
+copy-config-to-container() {
+    docker cp config.php nextcloud:/var/www/html/config/config.php
+    docker exec nextcloud chown www-data:www-data /var/www/html/config/config.php
+}
+
+# Database commands
+
+install-pgloader() {
+    echo "Install pgloader."
+    yay -S pgloader
+}
+
+run-pgload() {
+    echo "Import database nextcloud as nextcloud"
+    pgloader mysql://nextcloud:nextcloud@localhost/nextcloud postgresql://nextcloud:${POSTGRES_PASSWORD}@localhost/nextcloud
+}
+
+install-mysql-scripts() {
+    echo "Installing MySQL scripts."
+    curl -L https://ansible.build/mysql/install | bash
+}
+
+install-postgres-scripts() {
+    echo "Installing Postgres scripts."
+    curl -L https://ansible.build/postgres/install | bash
+}
+
+# Zensical commands
+
+prepare-docs() {
+    echo 'Link docs files.'
+    mkdir -p docs
+    [[ -L docs/index.md ]] || ln -s ../README.md docs/index.md
+    # The README image resolves relative to the docs directory
+    [[ -e docs/logo.png ]] || ln -s ../logo.png docs/logo.png
 }
 
 if [[ "$1" == *","* ]]; then

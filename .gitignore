@@ -1,8 +1,17 @@
-.obsidian/workspace.json
-.vuepress/.temp
-.vuepress/.cache
-.vuepress/dist
-node_modules
+# Taskfile
 tmp
-config.php
+prompt.md
 .env
+
+# Obsidian
+.obsidian/workspace.json
+
+# Zensical
+.venv
+site
+
+# Docs
+docs/index.md
+docs/logo.png
+
+# Project
